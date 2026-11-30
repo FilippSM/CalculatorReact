@@ -38,7 +38,7 @@ const calculateFlashPointAverageFromInputs = ({
 }
 
 describe("calculateFlashPointAverage", () => {
-  /** Считает среднее двух скорректированных температур. */
+  /** Расчёт среднего двух скорректированных температур. */
   test("calculates average of two corrected temperatures", () => {
     expect(calculateFlashPointAverage("120", "124")).toBe("122")
   })

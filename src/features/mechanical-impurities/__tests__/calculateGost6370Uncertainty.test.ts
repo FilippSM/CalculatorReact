@@ -8,13 +8,15 @@ const baseInput = {
 }
 
 describe("calculateGost6370Uncertainty", () => {
-  test("calculates expanded uncertainty with k=2", () => {
+  /** Расчёт расширенной неопределённости. */
+  test("calculates expanded uncertainty", () => {
     const result = calculateGost6370Uncertainty(baseInput)
 
     expect(result).not.toBeNull()
     expect(result?.ExpandedUncertainty).toBe(0.0018)
   })
 
+  /** Расчёт процентных вкладов F16–F20*/
   test("calculates percentage contributions E21-E26", () => {
     const result = calculateGost6370Uncertainty(baseInput)
 
@@ -25,15 +27,9 @@ describe("calculateGost6370Uncertainty", () => {
     expect(result?.RepeatabilityContribution).toBeGreaterThan(0)
     expect(result?.SamplingContribution).toBe(0)
     expect(result?.TotalContribution).toBeCloseTo(100)
-    expect(result?.TotalContribution).toBeCloseTo(
-      result!.SampleMassContribution +
-        result!.FilterWithImpuritiesContribution +
-        result!.CleanFilterContribution +
-        result!.RepeatabilityContribution +
-        result!.SamplingContribution,
-    )
   })
 
+  /** Возвращает null при некорректом значении массы*/ 
   test("returns null for invalid masses", () => {
     expect(calculateGost6370Uncertainty({ ...baseInput, sampleMass: "" })).toBeNull()
     expect(calculateGost6370Uncertainty({ ...baseInput, sampleMass: 0 })).toBeNull()

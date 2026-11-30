@@ -7,7 +7,7 @@ const baseInput = {
 }
 
 describe("calculateGost4333Uncertainty", () => {
-  /** Считает расширенную неопределённость для manual. */
+  /** Расчёт расширенной неопределённости для manual. */
   test("calculates expanded uncertainty for manual", () => {
     const result = calculateGost4333Uncertainty(baseInput)
 
@@ -15,7 +15,7 @@ describe("calculateGost4333Uncertainty", () => {
     expect(result?.ExpandedUncertainty).toBe(6)
   })
 
-  /** Считает расширенную неопределённость для automatic. */
+  /** Расчёт расширенной неопределённости для automatic. */
   test("calculates expanded uncertainty for automatic", () => {
     const automaticResult = calculateGost4333Uncertainty({
       ...baseInput,
@@ -26,7 +26,7 @@ describe("calculateGost4333Uncertainty", () => {
     expect(automaticResult?.ExpandedUncertainty).toBe(6)
   })
 
-  /** Считает процентные вклады F16–F20 для manual. */
+  /** Расчёт процентных вкладов F16–F20 для manual. */
   test("calculates percentage contributions F16-F20 for manual", () => {
     const result = calculateGost4333Uncertainty(baseInput)
 
@@ -38,7 +38,7 @@ describe("calculateGost4333Uncertainty", () => {
     expect(result?.TotalContribution).toBeCloseTo(100)
   })
 
-  /** Считает процентные вклады F43, F18–F20 для automatic. */
+  /** Расчёт процентных вкладов F43, F18–F20 для automatic. */
   test("calculates percentage contributions F43, F18-F20 for automatic", () => {
     const result = calculateGost4333Uncertainty({
       ...baseInput,
