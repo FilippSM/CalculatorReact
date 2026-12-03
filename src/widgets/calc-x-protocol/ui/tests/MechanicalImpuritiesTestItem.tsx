@@ -70,7 +70,7 @@ export const MechanicalImpuritiesTestItem = ({ number, formData, updateTestData 
       <div className={styles.tableSection}>
         <h3>Данные:</h3>
         <div className={styles.tableScroll}>
-          <table className={styles.testTable}>
+          <table className={styles.testTable} aria-label="Данные механических примесей ГОСТ 6370">
             <thead>
               <tr>
                 {testConfig.groupHeaders?.map((group, index) => (
