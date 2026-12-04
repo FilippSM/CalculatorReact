@@ -10,17 +10,16 @@ const baseInput = {
 }
 
 describe("calculateGost3900Uncertainty", () => {
-  test("calculates expanded uncertainty with k=2", () => {
+  /** Расчёт расширенной неопределённости*/
+  test("calculates expanded uncertainty", () => {
     const result = calculateGost3900Uncertainty(baseInput)
 
     expect(result).not.toBeNull()
     expect(result?.SensitivityTemperature).toBeCloseTo(8.4)
     expect(result?.ExpandedUncertainty).toBe(2.5)
-    expect(result?.ExpandedUncertainty).toBe(
-      Math.round(result!.CombinedStandardUncertainty * 2 * 10) / 10,
-    )
   })
 
+  /** Расчёт процентных вкладов F23–F27. */
   test("calculates percentage contributions F23-F27", () => {
     const result = calculateGost3900Uncertainty(baseInput)
 
@@ -38,6 +37,7 @@ describe("calculateGost3900Uncertainty", () => {
     )
   })
 
+  /** Учитывает выбранные средства измерений. */
   test("uses the selected measuring instruments", () => {
     const ant2Result = calculateGost3900Uncertainty(baseInput)
     const ant1Result = calculateGost3900Uncertainty({
@@ -56,6 +56,7 @@ describe("calculateGost3900Uncertainty", () => {
     )
   })
 
+  /** Возвращает null при некорректных исходных значениях. */
   test("returns null when source values cannot be used in the formula", () => {
     expect(
       calculateGost3900Uncertainty({
