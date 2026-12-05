@@ -94,8 +94,7 @@ const parseNumericValue = (value: string | number): number | null => {
 
 /**
  * Возвращает бюджет неопределённости и расширенную неопределённость U
- * при k = 2. Если исходные значения некорректны или t₁ = 20 °C,
- * расчёт по формуле коэффициента чувствительности невозможен.
+ * при k = 2. Если исходные значения некорректны, возвращает null.
  */
 export const calculateGost3900Uncertainty = ({
   densityAtTestTemperature,
@@ -114,8 +113,7 @@ export const calculateGost3900Uncertainty = ({
   if (
     B15DensityAtTestTemperature === null ||
     D15SampleTemperature === null ||
-    B19MeanDensityAt20 === null ||
-    D15SampleTemperature === 20
+    B19MeanDensityAt20 === null
   ) {
     return null
   }
@@ -148,10 +146,13 @@ export const calculateGost3900Uncertainty = ({
    * J23 — коэффициент чувствительности по температуре.
    *
    * Математическая формула:
-   *   J23 = (B19 − B15) / (D15 − 20)
+   *   J23 = 1 при D15 = 20 °C,
+   *   иначе J23 = (B19 − B15) / (D15 − 20)
    */
   const J23SensitivityTemperature =
-    (B19MeanDensityAt20 - B15DensityAtTestTemperature) / (D15SampleTemperature - 20)
+    D15SampleTemperature === 20
+      ? 1
+      : (B19MeanDensityAt20 - B15DensityAtTestTemperature) / (D15SampleTemperature - 20)
 
   /**
    * E23 — стандартная неопределённость температуры испытания.

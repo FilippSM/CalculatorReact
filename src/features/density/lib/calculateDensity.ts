@@ -37,10 +37,10 @@ export const calculateDensity = (
     }
 
     const densInTable = valuesDensity[densForTable][tempForTable]
-    let densityInTable = densInTable - correctionDensity + Number(correction)
+    const densityInTable = densInTable - correctionDensity + Number(correction)
 
-    if (unit === "кг/м³") {
-      densityInTable = densityInTable * 1000
+    if (unit === DENSITY_AT20_UNIT) {
+      return Number((densityInTable * 1000).toFixed(1))
     }
 
     return densityInTable

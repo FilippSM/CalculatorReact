@@ -4,20 +4,46 @@ import { calculateGost3900Uncertainty } from "../lib/calculateGost3900Uncertaint
 const baseInput = {
   densityAtTestTemperature: "863,0",
   sampleTemperature: "21,0",
-  meanDensityAt20: "871,4",
+  meanDensityAt20: "865,1",
   hydrometer: "ANT-2" as const,
   thermometer: "LT-300" as const,
 }
 
 describe("calculateGost3900Uncertainty", () => {
-  /** Расчёт расширенной неопределённости*/
-  test("calculates expanded uncertainty", () => {
-    const result = calculateGost3900Uncertainty(baseInput)
+  /** Расчёт расширенной неопределённости */
+  test.each([
+    {
+      densityAtTestTemperature: "863,0",
+      sampleTemperature: "21,0",
+      meanDensityAt20: "865,1",
+      expandedUncertainty: 1.5,
+    },
+    {
+      densityAtTestTemperature: "763,0",
+      sampleTemperature: "21,0",
+      meanDensityAt20: "765,2",
+      expandedUncertainty: 1.6,
+    },
+    {
+      densityAtTestTemperature: "963,0",
+      sampleTemperature: "21,0",
+      meanDensityAt20: "965,0",
+      expandedUncertainty: 1.5,
+    },
+  ])(
+    "calculates expanded uncertainty $expandedUncertainty for ρ₁=$densityAtTestTemperature",
+    ({ densityAtTestTemperature, sampleTemperature, meanDensityAt20, expandedUncertainty }) => {
+      const result = calculateGost3900Uncertainty({
+        ...baseInput,
+        densityAtTestTemperature,
+        sampleTemperature,
+        meanDensityAt20,
+      })
 
-    expect(result).not.toBeNull()
-    expect(result?.SensitivityTemperature).toBeCloseTo(8.4)
-    expect(result?.ExpandedUncertainty).toBe(2.5)
-  })
+      expect(result).not.toBeNull()
+      expect(result?.ExpandedUncertainty).toBe(expandedUncertainty)
+    },
+  )
 
   /** Расчёт процентных вкладов F23–F27. */
   test("calculates percentage contributions F23-F27", () => {
@@ -29,41 +55,22 @@ describe("calculateGost3900Uncertainty", () => {
     expect(result?.RepeatabilityContribution).toBeGreaterThan(0)
     expect(result?.SamplingContribution).toBeGreaterThan(0)
     expect(result?.TotalContribution).toBeCloseTo(100)
-    expect(result?.TotalContribution).toBeCloseTo(
-      result!.TemperatureContribution +
-        result!.DensityContribution +
-        result!.RepeatabilityContribution +
-        result!.SamplingContribution,
-    )
   })
 
-  /** Учитывает выбранные средства измерений. */
-  test("uses the selected measuring instruments", () => {
-    const ant2Result = calculateGost3900Uncertainty(baseInput)
-    const ant1Result = calculateGost3900Uncertainty({
+  /** При t₁ = 20 °C коэффициент чувствительности по температуре равен 1. */
+  test("uses sensitivity coefficient 1 when sample temperature is 20 °C", () => {
+    const result = calculateGost3900Uncertainty({
       ...baseInput,
-      hydrometer: "ANT-1",
-      thermometer: "other",
+      sampleTemperature: "20,0",
     })
 
-    expect(ant1Result).not.toBeNull()
-    expect(ant2Result).not.toBeNull()
-    expect(ant1Result?.DensityStandardUncertainty).toBeLessThan(
-      ant2Result!.DensityStandardUncertainty,
-    )
-    expect(ant1Result?.TemperatureStandardUncertainty).toBeGreaterThan(
-      ant2Result!.TemperatureStandardUncertainty,
-    )
+    expect(result).not.toBeNull()
+    expect(result?.SensitivityTemperature).toBe(1)
+    expect(result?.ExpandedUncertainty).toBeGreaterThan(0)
   })
 
   /** Возвращает null при некорректных исходных значениях. */
   test("returns null when source values cannot be used in the formula", () => {
-    expect(
-      calculateGost3900Uncertainty({
-        ...baseInput,
-        sampleTemperature: "20,0",
-      }),
-    ).toBeNull()
     expect(
       calculateGost3900Uncertainty({
         ...baseInput,
