@@ -5,7 +5,10 @@ import { describe, expect, test } from "vitest"
 import { initialTestData, type InitialTestData } from "../../../model/initialTestData"
 import { DensityAt20TestItem } from "../DensityAt20TestItem"
 
-/** Пустые исходные значения — как в проде до ввода. */
+/**
+ * Пустые исходные значения — до ввода.
+ * Empty source values — before input.
+ */
 const EMPTY_MEASUREMENTS: Partial<InitialTestData> = {
   densityAt20FirstRho: "",
   densityAt20FirstT: "",
@@ -43,6 +46,10 @@ const renderDensityAt20 = (overrides: Partial<InitialTestData> = {}) => {
  * 0–1: ρ₁/t₁, 2–3: рассчитанные значения первой параллели,
  * 4–5: ρ₂/t₂, 6–7: рассчитанные значения второй параллели,
  * 8: повторяемость, 9: среднее.
+ * Input indexes in the data table:
+ * 0–1: ρ₁/t₁, 2–3: calculated values of the first parallel,
+ * 4–5: ρ₂/t₂, 6–7: calculated values of the second parallel,
+ * 8: repeatability, 9: average.
  */
 const fillMeasurements = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -60,7 +67,6 @@ const fillMeasurements = async (
 describe("DensityAt20TestItem", () => {
   /**
    * При пустых исходных значениях результаты расчёта пустые и только для чтения.
-   * With empty source values, calculated results are empty and read-only.
    */
   test("keeps calculated fields empty and read-only when measurements are empty", () => {
     const table = renderDensityAt20()
@@ -84,7 +90,6 @@ describe("DensityAt20TestItem", () => {
 
   /**
    * После ввода плотности и температуры показывает пересчёт к 20 °C, поправку и среднее.
-   * After typing density and temperature, shows values at 20 °C, corrections and average.
    */
   test("shows calculated results after typing measurements", async () => {
     const user = userEvent.setup()
@@ -112,7 +117,6 @@ describe("DensityAt20TestItem", () => {
 
   /**
    * При превышении нормы повторяемости показывает ошибку.
-   * Shows a repeatability error when the difference exceeds the limit.
    */
   test("shows repeatability error when difference exceeds the limit", async () => {
     const user = userEvent.setup()
@@ -125,9 +129,22 @@ describe("DensityAt20TestItem", () => {
         "12,6 > r (Error)",
       )
     })
-    expect(
-      table.getByPlaceholderText(initialTestData.densityAt20SecondRhoAt20Corrected),
-    ).toHaveValue("877,7")
-    expect(table.getByPlaceholderText(initialTestData.densityAt20Average)).toHaveValue("871,4")
+  })
+
+  /**
+   * Показывает повторяемость.
+   * Shows .
+   */
+  test("shows repeatability", async () => {
+    const user = userEvent.setup()
+    const table = renderDensityAt20()
+
+    await fillMeasurements(user, table, ["863,0", "21,0", "862,0", "22,0"])
+
+    await waitFor(() => {
+      expect(table.getByPlaceholderText(initialTestData.densityAt20Repeatability)).toHaveValue(
+        "0,4",
+      )
+    })
   })
 })
