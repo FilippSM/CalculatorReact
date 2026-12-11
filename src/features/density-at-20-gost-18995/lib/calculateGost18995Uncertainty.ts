@@ -158,7 +158,7 @@ export const calculateGost18995Uncertainty = ({
    *   B8 = 0.05 если термометр ЛТ-300
    *   B8 = 0.1  иначе
    */
-  const B8ThermometerResolution = thermometer === "LT-300" ? 0.05 : 0.1
+  const B8ThermometerResolution = thermometer === "LT-300" ? 0.01 : 0.2
 
   /**
    * D21 — стандартная неопределённость плотности,

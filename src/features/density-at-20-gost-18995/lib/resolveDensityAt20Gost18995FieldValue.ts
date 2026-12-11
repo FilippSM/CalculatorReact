@@ -5,7 +5,8 @@ type DensityAt20Gost18995FormSlice = {
   densityAt20Gost18995SecondRho: string
 } & Record<string, string>
 
-const calculateAverage = (first: string, second: string): string => {
+/** Среднее значение ρср = (ρ₁ + ρ₂) / 2, г/см³ */
+export const calculateDensityAt20Gost18995Average = (first: string, second: string): string => {
   const firstNum = parseFloat(first.replace(",", "."))
   const secondNum = parseFloat(second.replace(",", "."))
 
@@ -38,7 +39,10 @@ export const resolveDensityAt20Gost18995FieldValue = <T extends DensityAt20Gost1
   field: keyof T & string,
 ): string => {
   if (field === "densityAt20Gost18995Average") {
-    return calculateAverage(formData.densityAt20Gost18995FirstRho, formData.densityAt20Gost18995SecondRho)
+    return calculateDensityAt20Gost18995Average(
+      formData.densityAt20Gost18995FirstRho,
+      formData.densityAt20Gost18995SecondRho,
+    )
   }
 
   if (field === "densityAt20Gost18995Repeatability") {

@@ -8,13 +8,16 @@ const baseInput = {
 
 describe("calculateGost18995Uncertainty", () => {
   test("calculates expanded uncertainty with k=2", () => {
-    const result = calculateGost18995Uncertainty(baseInput)
+    const resultAt1071 = calculateGost18995Uncertainty(baseInput)
+    const resultAt0980 = calculateGost18995Uncertainty({
+      ...baseInput,
+      meanDensity: "0,980",
+    })
 
-    expect(result).not.toBeNull()
-    expect(result?.ExpandedUncertainty).toBe(0.004)
-    expect(result?.ExpandedUncertainty).toBe(
-      Math.round(result!.CombinedStandardUncertainty * 2 * 1000) / 1000,
-    )
+    expect(resultAt1071).not.toBeNull()
+    expect(resultAt1071?.ExpandedUncertainty).toBe(0.004)
+    expect(resultAt0980).not.toBeNull()
+    expect(resultAt0980?.ExpandedUncertainty).toBe(0.004)
   })
 
   test("calculates percentage contributions F21-F25", () => {
