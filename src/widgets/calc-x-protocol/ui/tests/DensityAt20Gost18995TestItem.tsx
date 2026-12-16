@@ -94,7 +94,7 @@ export const DensityAt20Gost18995TestItem = ({ number, formData, updateTestData 
       <div className={styles.tableSection}>
         <h3>Данные:</h3>
         <div className={styles.tableScroll}>
-          <table className={styles.testTable}>
+          <table className={styles.testTable} aria-label="Данные плотности при 20 °C ГОСТ 18995.1">
             <thead>
               <tr>
                 {testConfig.groupHeaders?.map((group, index) => (
