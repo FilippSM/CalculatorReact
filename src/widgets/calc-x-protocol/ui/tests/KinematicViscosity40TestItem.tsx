@@ -149,7 +149,10 @@ export const KinematicViscosity40TestItem = ({ number, formData, updateTestData 
         <div className={styles.tableBlocks}>
           <div className={styles.tableBlock}>
             <div className={styles.tableScroll}>
-              <table className={styles.testTable}>
+              <table
+                className={styles.testTable}
+                aria-label="Данные кинематической вязкости при 40°С ГОСТ 33"
+              >
                 <thead>
                   <tr>
                     {testConfig.groupHeaders?.slice(0, MEASUREMENT_GROUPS_COUNT).map((group, index) => (
@@ -290,7 +293,10 @@ export const KinematicViscosity40TestItem = ({ number, formData, updateTestData 
 
           <div className={clsx(styles.tableBlock, styles.tableBlockFull)}>
             <div className={styles.tableScroll}>
-              <table className={clsx(styles.testTable, styles.testTableNarrow)}>
+              <table
+                className={clsx(styles.testTable, styles.testTableNarrow)}
+                aria-label="Результаты кинематической вязкости при 40°С ГОСТ 33"
+              >
                 <thead>
                   <tr>
                     {testConfig.groupHeaders?.slice(MEASUREMENT_GROUPS_COUNT).map((group, index) => (

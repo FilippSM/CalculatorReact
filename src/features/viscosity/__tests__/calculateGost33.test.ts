@@ -9,6 +9,32 @@ import { calculateKinematicViscosityRepeatability } from "../lib/resolveKinemati
 const PRECISION_NAME = "Компаундированные масла при 40 °С и 100 °С"
 const precision = viscosityPrecisionData.find((item) => item.name === PRECISION_NAME)
 
+const PRECISION_VARIANTS = [
+  {
+    name: "Компаундированные масла при 40 °С и 100 °С",
+    expectedD: (y: number) => 0.0013 * y,
+    expectedR: (x: number) => 0.0026 * x,
+  },
+  {
+    name: "Базовые масла при 40 °С и 100 °С",
+    expectedD: (y: number) => 0.002 * y,
+    expectedR: (x: number) => 0.0011 * x,
+  },
+  {
+    name: "Прочие нефтепродукты",
+    expectedD: (y: number) => 0.002 * y,
+    expectedR: (y: number) => 0.0035 * y,
+  },
+] as const
+
+const SAMPLE_PRECISION_VALUES = [1, 7.333, 36.8, 100, 239.65, 327.91]
+
+const getPrecision = (name: string) => {
+  const selected = viscosityPrecisionData.find((item) => item.name === name)
+  expect(selected).toBeDefined()
+  return selected!
+}
+
 type KinematicViscosityInputs = {
   firstT1: string
   firstT2: string
@@ -120,6 +146,18 @@ describe("calculateGost33", () => {
   })
 
   /**
+   * Для выбранного варианта прецизионности d и r совпадают с формулами ГОСТ 33.
+   */
+  test.each(PRECISION_VARIANTS)("uses selected d and r formulas for $name", ({ name, expectedD, expectedR }) => {
+    const selected = getPrecision(name)
+
+    for (const value of SAMPLE_PRECISION_VALUES) {
+      expect(selected.d(value)).toBeCloseTo(expectedD(value), 12)
+      expect(selected.r(value)).toBeCloseTo(expectedR(value), 12)
+    }
+  })
+
+  /**
    * Расчёт повторяемости по двум измерениям кинематической вязкости.
    * Проверка ошибки при превышении r и успешного случая.
    */
@@ -182,6 +220,178 @@ describe("calculateGost33", () => {
       isError: true,
     })
   })
+
+  /**
+   * Повторяемость для выбранного варианта прецизионности.
+   * Предел r зависит от формулы выбранного типа нефтепродукта.
+   */
+  test.each([
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstV1: "7,32946",
+      secondV2: "7,33588",
+      average: "7,333",
+      expected: { value: "0,09", isError: false },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstV1: "7,32946",
+      secondV2: "7,33588",
+      average: "7,333",
+      expected: { value: "0,09", isError: false },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstV1: "7,32946",
+      secondV2: "7,33588",
+      average: "7,333",
+      expected: { value: "0,09", isError: false },
+    },
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstV1: "7,330",
+      secondV2: "7,348",
+      average: "7,339",
+      expected: { value: "0,25", isError: false },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstV1: "7,330",
+      secondV2: "7,348",
+      average: "7,339",
+      expected: { value: "0,25 > r=0,11 (Error)", isError: true },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstV1: "7,330",
+      secondV2: "7,348",
+      average: "7,339",
+      expected: { value: "0,25", isError: false },
+    },
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstV1: "7,330",
+      secondV2: "7,350",
+      average: "7,340",
+      expected: { value: "0,27 > r=0,26 (Error)", isError: true },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstV1: "7,330",
+      secondV2: "7,350",
+      average: "7,340",
+      expected: { value: "0,27 > r=0,11 (Error)", isError: true },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstV1: "7,330",
+      secondV2: "7,350",
+      average: "7,340",
+      expected: { value: "0,27", isError: false },
+    },
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstV1: "7,320",
+      secondV2: "7,360",
+      average: "7,340",
+      expected: { value: "0,54 > r=0,26 (Error)", isError: true },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstV1: "7,320",
+      secondV2: "7,360",
+      average: "7,340",
+      expected: { value: "0,54 > r=0,11 (Error)", isError: true },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstV1: "7,320",
+      secondV2: "7,360",
+      average: "7,340",
+      expected: { value: "0,54 > r=0,35 (Error)", isError: true },
+    },
+  ])(
+    "calculates repeatability for $name: $firstV1 vs $secondV2",
+    ({ name, firstV1, secondV2, average, expected }) => {
+      expect(calculateKinematicViscosityRepeatability(firstV1, secondV2, average, name)).toEqual(expected)
+    },
+  )
+
+  /**
+   * Определяемость для выбранного варианта прецизионности.
+   * Предел d зависит от формулы выбранного типа нефтепродукта.
+   */
+  test.each([
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstTime: "239,77",
+      secondTime: "239,52",
+      average: "239,65",
+      expected: { value: "0,10", isError: false },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstTime: "239,77",
+      secondTime: "239,52",
+      average: "239,65",
+      expected: { value: "0,10", isError: false },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstTime: "239,77",
+      secondTime: "239,52",
+      average: "239,65",
+      expected: { value: "0,10", isError: false },
+    },
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstTime: "239,30",
+      secondTime: "239,70",
+      average: "239,50",
+      expected: { value: "0,17 > d=0,13 (Error)", isError: true },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstTime: "239,30",
+      secondTime: "239,70",
+      average: "239,50",
+      expected: { value: "0,17", isError: false },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstTime: "239,30",
+      secondTime: "239,70",
+      average: "239,50",
+      expected: { value: "0,17", isError: false },
+    },
+    {
+      name: "Компаундированные масла при 40 °С и 100 °С",
+      firstTime: "239,00",
+      secondTime: "240,00",
+      average: "239,50",
+      expected: { value: "0,42 > d=0,13 (Error)", isError: true },
+    },
+    {
+      name: "Базовые масла при 40 °С и 100 °С",
+      firstTime: "239,00",
+      secondTime: "240,00",
+      average: "239,50",
+      expected: { value: "0,42 > d=0,20 (Error)", isError: true },
+    },
+    {
+      name: "Прочие нефтепродукты",
+      firstTime: "239,00",
+      secondTime: "240,00",
+      average: "239,50",
+      expected: { value: "0,42 > d=0,20 (Error)", isError: true },
+    },
+  ])(
+    "calculates determinability for $name: $firstTime vs $secondTime",
+    ({ name, firstTime, secondTime, average, expected }) => {
+      const selected = getPrecision(name)
+      expect(calculateDeterminability(firstTime, secondTime, average, selected.d)).toEqual(expected)
+    },
+  )
 
   /**
    * Возвращает пустые результаты при некорректных исходных значениях.
