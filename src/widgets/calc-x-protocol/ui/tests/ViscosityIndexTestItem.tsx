@@ -69,7 +69,7 @@ export const ViscosityIndexTestItem = ({ number, formData, updateTestData }: Pro
       <div className={styles.tableSection}>
         <h3>Данные:</h3>
         <div className={styles.tableScroll}>
-          <table className={styles.testTable}>
+          <table className={styles.testTable} aria-label="Данные индекса вязкости ГОСТ 25371">
             <thead>
               <tr>
                 {testConfig.columnHeaders.map((header, index) => (

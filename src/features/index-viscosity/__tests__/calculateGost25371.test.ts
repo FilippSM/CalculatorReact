@@ -16,7 +16,7 @@ const calculateGost25371FromInputs = ({ viscosity100, viscosity40 }: IndexViscos
 describe("calculateGost25371", () => {
   /**
    * Полный цикл расчёта индекса вязкости по ГОСТ 25371.
-   * Проверка ИВ для данных протокола: ν₁₀₀ = 7,333 мм²/с, ν₄₀ = 36,83 мм²/с.
+   * Проверка ИВ для данных протокола и дополнительных пар ν₁₀₀ / ν₄₀.
    */
   test("calculates viscosity index for protocol test data", () => {
     const result = calculateGost25371FromInputs({
@@ -25,6 +25,18 @@ describe("calculateGost25371", () => {
     })
 
     expect(result).toBe(169)
+    expect(
+      calculateGost25371FromInputs({
+        viscosity100: "10,53",
+        viscosity40: "64,45",
+      }),
+    ).toBe(153)
+    expect(
+      calculateGost25371FromInputs({
+        viscosity100: "18,33",
+        viscosity40: "142,7",
+      }),
+    ).toBe(144)
   })
 
   /**
