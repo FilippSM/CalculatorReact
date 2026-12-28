@@ -1,6 +1,7 @@
 import {
   formatWaterContentValue,
   parseNumber,
+  roundWaterContentValue,
   WATER_CONTENT_FINAL_DECIMAL_PLACES,
 } from "./formatWaterContent"
 
@@ -56,8 +57,8 @@ export const calculateWaterContentRepeatability = (
   const averageWaterVolume = (firstWaterVolume + secondWaterVolume) / 2
   const difference = Math.abs(firstValue - secondValue)
   const limit = getWaterContentRepeatabilityLimit(averageWaterVolume)
-  const roundedDifference = Number(difference.toFixed(decimalPlaces))
-  const roundedLimit = Number(limit.toFixed(decimalPlaces))
+  const roundedDifference = roundWaterContentValue(difference, decimalPlaces)
+  const roundedLimit = roundWaterContentValue(limit, decimalPlaces)
   const formattedDifference = formatWaterContentValue(roundedDifference, decimalPlaces)
   const formattedLimit = formatWaterContentValue(roundedLimit, decimalPlaces)
   const isError = roundedDifference > roundedLimit

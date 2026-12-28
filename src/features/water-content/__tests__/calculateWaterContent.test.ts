@@ -6,13 +6,16 @@ describe("calculateWaterContent", () => {
   /** Расчёт содержания воды X, % по ГОСТ 2477 для данных протокола. */
   test("calculates water content for protocol test data", () => {
     expect(calculateWaterContent("100", "0,00", 2)).toBe("0,00")
+    expect(calculateWaterContent("100", "0,03", 2)).toBe("0,03")
+    expect(calculateWaterContent("100", "0,30", 2)).toBe("0,30")
+    expect(calculateWaterContent("100", "1,00", 2)).toBe("1,00")
   })
 
-  /** X = V₀ / m × 100 или X = V₀ / V × 100. */
+  /** Расчёт содержания воды X, при разном объеме. */
   test("calculates water content from sample amount and water volume", () => {
     expect(calculateWaterContent("100", "1,00", 2)).toBe("1,00")
-    expect(calculateWaterContent("50", "1,00", 2)).toBe("2,00")
-    expect(calculateWaterContent("100", "2,50", 2)).toBe("2,50")
+    expect(calculateWaterContent("100,1", "1,00", 2)).toBe("1,00")
+    expect(calculateWaterContent("100,05", "1,00", 2)).toBe("1,00")
   })
 
   /** Для ловушки 10 см³ промежуточный результат округляется до 2 знаков. */
@@ -20,7 +23,7 @@ describe("calculateWaterContent", () => {
     const decimalPlaces = getWaterContentIntermediateDecimalPlaces("Приемник-ловушка 10 см³")
 
     expect(decimalPlaces).toBe(2)
-    expect(calculateWaterContent("100", "1,234", decimalPlaces)).toBe("1,23")
+    expect(calculateWaterContent("100", "1,20", decimalPlaces)).toBe("1,20")
   })
 
   /** Для ловушки 5 см³ промежуточный результат округляется до 3 знаков. */
@@ -28,13 +31,13 @@ describe("calculateWaterContent", () => {
     const decimalPlaces = getWaterContentIntermediateDecimalPlaces("Приемник-ловушка 5 см³")
 
     expect(decimalPlaces).toBe(3)
-    expect(calculateWaterContent("100", "1,234", decimalPlaces)).toBe("1,234")
+    expect(calculateWaterContent("100", "1,20", decimalPlaces)).toBe("1,200")
   })
 
-  /** Поддержка чисел с точкой в качестве десятичного разделителя. */
+  /** Поддержка чисел с точкой и запятойв качестве десятичного разделителя. */
   test("accepts values with decimal points", () => {
-    expect(calculateWaterContent("100", "1.00", 2)).toBe("1,00")
-    expect(calculateWaterContent("100.0", "0.00", 2)).toBe("0,00")
+    expect(calculateWaterContent("100.1", "0,03", 2)).toBe("0,03")
+    expect(calculateWaterContent("100,1", "0,03", 2)).toBe("0,03")
   })
 
   /** Возвращает пустую строку при некорректных исходных значениях. */

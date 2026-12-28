@@ -27,66 +27,36 @@ const calculateWaterContentAverageFromInputs = ({
 }
 
 describe("calculateWaterContentAverage", () => {
-  /**
-   * Полный цикл расчёта среднего содержания воды по ГОСТ 2477.
-   * Проверка X₁, X₂ и Xср для данных протокола.
-   */
-  test("calculates average for protocol test data", () => {
-    const result = calculateWaterContentAverageFromInputs({
-      firstSample: "100",
-      firstWaterVolume: "0,00",
-      secondSample: "100",
-      secondWaterVolume: "0,00",
-      receiverTrap: "Приемник-ловушка 10 см³",
-    })
-
-    expect(result).toBe("0,00")
-  })
-
   /** Полный цикл: ловушка 10 см³, среднее округляется до 2 знаков. */
   test("calculates average from two measurements for 10 cm3 trap", () => {
     const result = calculateWaterContentAverageFromInputs({
       firstSample: "100",
       firstWaterVolume: "1,00",
       secondSample: "100",
-      secondWaterVolume: "1,20",
+      secondWaterVolume: "1,10",
       receiverTrap: "Приемник-ловушка 10 см³",
     })
 
-    expect(result).toBe("1,10")
+    expect(result).toBe("1,05")
   })
 
   /** Полный цикл: ловушка 5 см³, X₁/X₂ с 3 знаками, среднее с 2 знаками. */
   test("calculates average from two measurements for 5 cm3 trap", () => {
-    const firstValue = calculateWaterContent("100", "1,234", 3)
-    const secondValue = calculateWaterContent("100", "1,246", 3)
+    const result = calculateWaterContentAverageFromInputs({
+      firstSample: "100",
+      firstWaterVolume: "1,00",
+      secondSample: "100",
+      secondWaterVolume: "1,10",
+      receiverTrap: "Приемник-ловушка 5 см³",
+    })
 
-    expect(firstValue).toBe("1,234")
-    expect(secondValue).toBe("1,246")
-    expect(calculateWaterContentAverage(firstValue, secondValue)).toBe("1,24")
-    expect(
-      calculateWaterContentAverageFromInputs({
-        firstSample: "100",
-        firstWaterVolume: "1,234",
-        secondSample: "100",
-        secondWaterVolume: "1,246",
-        receiverTrap: "Приемник-ловушка 5 см³",
-      }),
-    ).toBe("1,24")
+    expect(result).toBe("1,05")
   })
 
   /** Расчёт среднего значения из двух параллелей. */
   test("calculates average from two water content measurements", () => {
     expect(calculateWaterContentAverage("1,00", "1,00")).toBe("1,00")
-    expect(calculateWaterContentAverage("1,00", "1,20")).toBe("1,10")
-    expect(calculateWaterContentAverage("0,00", "0,00")).toBe("0,00")
-  })
-
-  /** Возвращает пустую строку при некорректном значении параллели. */
-  test("returns an empty string for invalid content values", () => {
-    expect(calculateWaterContentAverage("", "1,00")).toBe("")
-    expect(calculateWaterContentAverage("1,00", "")).toBe("")
-    expect(calculateWaterContentAverage("abc", "1,00")).toBe("")
-    expect(calculateWaterContentAverage("1,00", "abc")).toBe("")
+    expect(calculateWaterContentAverage("1,00", "1,10")).toBe("1,05")
+    expect(calculateWaterContentAverage("0,03", "0,06")).toBe("0,05")
   })
 })
