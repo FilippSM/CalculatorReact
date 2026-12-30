@@ -8,6 +8,13 @@ export type FreezingPointRepeatabilityResult = {
 }
 
 /**
+ * Убирает двоичный хвост IEEE-754: `0.1999999999999993` → `0.2`.
+ * Strips IEEE-754 binary noise: `0.1999999999999993` → `0.2`.
+ */
+const roundRepeatabilityDifference = (difference: number): number =>
+  Math.round(difference * 1e10) / 1e10
+
+/**
  * Повторяемость r по модулю разности измерений.
  * |Δt| ≤ 2 → разница; |Δt| > 2 → «N > r=2 (Error)».
  */
@@ -22,7 +29,7 @@ export const calculateFreezingPointRepeatability = (
     return { value: "", isError: false }
   }
 
-  const difference = Math.abs(t1 - t2)
+  const difference = roundRepeatabilityDifference(Math.abs(t1 - t2))
   const formattedDifference = String(difference).replace(".", ",")
 
   if (difference <= FREEZING_POINT_REPEATABILITY_LIMIT) {

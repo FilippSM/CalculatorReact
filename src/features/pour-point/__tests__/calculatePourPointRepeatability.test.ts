@@ -36,6 +36,10 @@ describe("calculatePourPointRepeatability", () => {
       value: "0,5",
       isError: false,
     })
+    expect(calculatePourPointRepeatability("-21,2", "-21,4")).toEqual({
+      value: "0,2",
+      isError: false,
+    })
   })
 
   /** Возвращает ошибку, если расхождение превышает норму повторяемости. */
