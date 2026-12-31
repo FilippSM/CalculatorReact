@@ -83,7 +83,7 @@ export const BoilingPointTestItem = ({ number, formData, updateTestData }: Props
       <div className={styles.tableSection}>
         <h3>Данные:</h3>
         <div className={styles.tableScroll}>
-          <table className={styles.testTable}>
+          <table className={styles.testTable} aria-label="Данные температуры кипения ГОСТ 18995.6">
             <thead>
               <tr>
                 {testConfig.groupHeaders?.map((group, index) => (
