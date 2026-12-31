@@ -8,6 +8,7 @@ import {
   useBoilingPointStore,
 } from "@/features/boiling-point"
 import { resolveColorCntFieldValue } from "@/features/color-cnt"
+import { resolveCorrosionFieldValue } from "@/features/corrosion"
 import {
   calculateGost18995Uncertainty as calculateGost18995CrystallizationUncertainty,
   useCrystallizationStore,
@@ -306,7 +307,7 @@ const resolveTestResult = (id: TestVisibilityKey, formData: InitialTestData): st
     case "boilingPoint":
       return useBoilingPointStore.getState().average
     case "corrosion":
-      return formData.corrosionResultsCopperAverage
+      return resolveCorrosionFieldValue(formData, "corrosionResultsCopperAverage")
     case "kinematicViscosity100":
       return useKinematicViscosity100Store.getState().average
     case "kinematicViscosity40":

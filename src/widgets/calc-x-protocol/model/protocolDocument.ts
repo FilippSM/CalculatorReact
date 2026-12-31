@@ -5,6 +5,7 @@ import { usePhStore } from "@/features/ph"
 import { useCrystallizationStartStore } from "@/features/crystallization-start"
 import { useCrystallizationStore } from "@/features/crystallization"
 import { useBoilingPointStore } from "@/features/boiling-point"
+import { resolveCorrosionFieldValue } from "@/features/corrosion"
 import { useMechanicalImpuritiesStore } from "@/features/mechanical-impurities"
 import { useMechanicalImpuritiesGost6479Store } from "@/features/mechanical-impurities-gost-6479"
 import { usePourPointStore } from "@/features/pour-point"
@@ -182,7 +183,7 @@ export const buildProtocolDocument = (
                       : test.id === "boilingPoint"
                         ? useBoilingPointStore.getState().average
                         : test.id === "corrosion"
-                          ? formData["corrosionResultsCopperAverage"]
+                          ? resolveCorrosionFieldValue(formData, "corrosionResultsCopperAverage")
                       : test.id === "kinematicViscosity100"
                 ? useKinematicViscosity100Store.getState().average
                 : test.id === "kinematicViscosity40"

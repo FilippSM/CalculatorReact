@@ -12,6 +12,7 @@ import { resolveFreezingPointFieldValue } from "@/features/freezing-point"
 import { resolveMechanicalImpuritiesFieldValue } from "@/features/mechanical-impurities"
 import { resolveMechanicalImpuritiesGost6479FieldValue } from "@/features/mechanical-impurities-gost-6479"
 import { resolveNoackLossFieldValue } from "@/features/noack-loss"
+import { resolveCorrosionFieldValue } from "@/features/corrosion"
 import { resolvePhFieldValue } from "@/features/ph"
 import { resolvePourPointFieldValue } from "@/features/pour-point"
 import { resolveKinematicViscosityFieldValue } from "@/features/viscosity"
@@ -82,6 +83,7 @@ const resolveTestFieldValue = (
   if (test.id === "densityAt20") return resolveDensityAt20FieldValue(formData, field)
   if (test.id === "densityAt20Gost18995") return resolveDensityAt20Gost18995FieldValue(formData, field)
   if (test.id === "ph") return resolvePhFieldValue(formData, field)
+  if (test.id === "corrosion") return resolveCorrosionFieldValue(formData, field)
   if (test.id === "crystallizationStart") return resolveCrystallizationStartFieldValue(formData, field)
   if (test.id === "crystallization") return resolveCrystallizationFieldValue(formData, field)
   if (test.id === "boilingPoint") return resolveBoilingPointFieldValue(formData, field)
@@ -187,8 +189,8 @@ const buildCorrosionTables = (formData: InitialTestData): Content[] => {
             bodyCell(formData[`corrosion${measurement}${metal.key}Thickness`]),
             bodyCell(formData[`corrosion${measurement}${metal.key}MassBefore`]),
             bodyCell(formData[`corrosion${measurement}${metal.key}MassAfter`]),
-            bodyCell(formData[`corrosion${measurement}${metal.key}Delta`]),
-            bodyCell(formData[`corrosion${measurement}${metal.key}Rate`]),
+            bodyCell(resolveCorrosionFieldValue(formData, `corrosion${measurement}${metal.key}Delta`)),
+            bodyCell(resolveCorrosionFieldValue(formData, `corrosion${measurement}${metal.key}Rate`)),
           ]),
         ],
       },
@@ -216,8 +218,8 @@ const buildCorrosionTables = (formData: InitialTestData): Content[] => {
           ...corrosionMetals.map((metal) => [
             bodyCell(metal.label, "left"),
             bodyCell(formData[`corrosionFirst${metal.key}Time`]),
-            bodyCell(formData[`corrosionResults${metal.key}Repeatability`]),
-            bodyCell(formData[`corrosionResults${metal.key}Average`]),
+            bodyCell(resolveCorrosionFieldValue(formData, `corrosionResults${metal.key}Repeatability`)),
+            bodyCell(resolveCorrosionFieldValue(formData, `corrosionResults${metal.key}Average`)),
           ]),
         ],
       },

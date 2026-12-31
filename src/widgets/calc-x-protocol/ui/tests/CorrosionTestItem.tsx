@@ -1,3 +1,9 @@
+import {
+  calculateCorrosionAverage,
+  calculateCorrosionDelta,
+  calculateCorrosionRate,
+  calculateCorrosionRepeatability,
+} from "@/features/corrosion"
 import { Input } from "@/shared/components/Input"
 import clsx from "clsx"
 import styles from "../CalcXProtocol.module.scss"
@@ -32,89 +38,18 @@ const measurementColumns = [
 
 const resultColumns = ["Образец металла", "Время испытания, ч", "Повторяемость, г/м²·сут", "Среднее значение I, г/м²·сут"]
 
-const calculateDelta = (massBefore: string, massAfter: string): string => {
-  const before = parseFloat(massBefore.replace(",", "."))
-  const after = parseFloat(massAfter.replace(",", "."))
-
-  if (isNaN(before) || isNaN(after)) return ""
-
-  const delta = after - before
-  return delta.toFixed(4).replace(".", ",")
-}
-
-const calculateCorrosionRate = (
-  time: string,
-  length: string,
-  width: string,
-  thickness: string,
-  massBefore: string,
-  massAfter: string,
-): string => {
-  const timeNum = parseFloat(time.replace(",", "."))
-  const lengthNum = parseFloat(length.replace(",", "."))
-  const widthNum = parseFloat(width.replace(",", "."))
-  const thicknessNum = parseFloat(thickness.replace(",", "."))
-  const massBeforeNum = parseFloat(massBefore.replace(",", "."))
-  const massAfterNum = parseFloat(massAfter.replace(",", "."))
-
-  if (isNaN(timeNum) || isNaN(lengthNum) || isNaN(widthNum) || isNaN(thicknessNum) || isNaN(massBeforeNum) || isNaN(massAfterNum)) {
-    return ""
-  }
-
-  if (timeNum === 0 || lengthNum === 0 || widthNum === 0 || thicknessNum === 0) return ""
-
-  const massDifference = massBeforeNum - massAfterNum
-  const denominator = timeNum * 2 * (lengthNum + lengthNum + widthNum * thicknessNum)
-  const rate = (24 * Math.pow(10, 6) * massDifference) / denominator
-
-  return rate.toFixed(1).replace(".", ",")
-}
-
-const calculateRepeatability = (rate1: string, rate2: string, rate3: string): { value: string; limit: string; isError: boolean } => {
-  const r1 = parseFloat(rate1.replace(",", "."))
-  const r2 = parseFloat(rate2.replace(",", "."))
-  const r3 = parseFloat(rate3.replace(",", "."))
-
-  if (isNaN(r1) || isNaN(r2) || isNaN(r3)) return { value: "", limit: "", isError: false }
-
-  const rates = [r1, r2, r3]
-  const max = Math.max(...rates)
-  const min = Math.min(...rates)
-  const average = (r1 + r2 + r3) / 3
-  const repeatability = Math.abs(max - min)
-  const limit = average * 0.5
-
-  const formattedRepeatability = repeatability.toFixed(1).replace(".", ",")
-  const formattedLimit = limit.toFixed(1).replace(".", ",")
-
-  if (repeatability > limit) {
-    return {
-      value: `${formattedRepeatability} > r=${formattedLimit} (Error)`,
-      limit: formattedLimit,
-      isError: true,
-    }
-  }
-
-  return { value: formattedRepeatability, limit: formattedLimit, isError: false }
-}
-
-const calculateAverage = (rate1: string, rate2: string, rate3: string): string => {
-  const r1 = parseFloat(rate1.replace(",", "."))
-  const r2 = parseFloat(rate2.replace(",", "."))
-  const r3 = parseFloat(rate3.replace(",", "."))
-
-  if (isNaN(r1) || isNaN(r2) || isNaN(r3)) return ""
-
-  const average = (r1 + r2 + r3) / 3
-  return average.toFixed(1).replace(".", ",")
-}
+const measurementAriaLabels = {
+  First: "Первое измерение коррозии ГОСТ 28084",
+  Second: "Второе измерение коррозии ГОСТ 28084",
+  Third: "Третье измерение коррозии ГОСТ 28084",
+} as const
 
 export const CorrosionTestItem = ({ number, formData, updateTestData }: Props) => {
   const renderMeasurementTable = (measurement: "First" | "Second" | "Third", title: string) => (
     <div className={styles.tableBlock}>
       <p>{title}</p>
       <div className={styles.tableScroll}>
-        <table className={styles.testTable}>
+        <table className={styles.testTable} aria-label={measurementAriaLabels[measurement]}>
           <thead>
             <tr>
               {measurementColumns.map((header, index) => (
@@ -131,7 +66,7 @@ export const CorrosionTestItem = ({ number, formData, updateTestData }: Props) =
               const massBefore = formData[`corrosion${measurement}${metal.key}MassBefore` as keyof InitialTestData] as string
               const massAfter = formData[`corrosion${measurement}${metal.key}MassAfter` as keyof InitialTestData] as string
 
-              const delta = calculateDelta(massBefore, massAfter)
+              const delta = calculateCorrosionDelta(massBefore, massAfter)
               const rate = calculateCorrosionRate(time, length, width, thickness, massBefore, massAfter)
 
               return (
@@ -249,7 +184,7 @@ export const CorrosionTestItem = ({ number, formData, updateTestData }: Props) =
       <div className={styles.tableSection}>
         <h3>Результаты:</h3>
         <div className={styles.tableScroll}>
-          <table className={styles.testTable}>
+          <table className={styles.testTable} aria-label="Результаты коррозии ГОСТ 28084">
             <thead>
               <tr>
                 {resultColumns.map((header, index) => (
@@ -284,8 +219,8 @@ export const CorrosionTestItem = ({ number, formData, updateTestData }: Props) =
                   formData[`corrosionThird${metal.key}MassAfter` as keyof InitialTestData] as string,
                 )
 
-                const repeatability = calculateRepeatability(rate1, rate2, rate3)
-                const average = calculateAverage(rate1, rate2, rate3)
+                const repeatability = calculateCorrosionRepeatability(rate1, rate2, rate3)
+                const average = calculateCorrosionAverage(rate1, rate2, rate3)
 
                 return (
                   <tr key={metal.key}>

@@ -28,6 +28,7 @@ import {
   resolveMechanicalImpuritiesGost6479FieldValue,
   useMechanicalImpuritiesGost6479Store,
 } from "@/features/mechanical-impurities-gost-6479"
+import { resolveCorrosionFieldValue } from "@/features/corrosion"
 import { calculatePourPointRepeatability, resolvePourPointFieldValue } from "@/features/pour-point"
 import { calculateFreezingPointRepeatability, resolveFreezingPointFieldValue } from "@/features/freezing-point"
 import { calculateNoackLossRepeatability, resolveNoackLossFieldValue } from "@/features/noack-loss"
@@ -173,7 +174,7 @@ export const CalcXProtocolPrintView = ({ formData, visibleTests, showUncertainty
                                             : test.id === "boilingPoint"
                                               ? resolveBoilingPointFieldValue(formData, field)
                                               : test.id === "corrosion"
-                                                ? formData[field]
+                                                ? resolveCorrosionFieldValue(formData, field)
                                               : test.id === "kinematicViscosity100" ||
                                                   test.id === "kinematicViscosity40"
                                                 ? resolveKinematicViscosityFieldValue(formData, field)
@@ -396,14 +397,16 @@ export const CalcXProtocolPrintView = ({ formData, visibleTests, showUncertainty
                                 }
                               </td>
                               <td>
-                                {
-                                  formData[
-                                    `corrosion${measurement}${metal.key}Delta` as keyof typeof formData
-                                  ] as string
-                                }
+                                {resolveCorrosionFieldValue(
+                                  formData,
+                                  `corrosion${measurement}${metal.key}Delta`,
+                                )}
                               </td>
                               <td>
-                                {formData[`corrosion${measurement}${metal.key}Rate` as keyof typeof formData] as string}
+                                {resolveCorrosionFieldValue(
+                                  formData,
+                                  `corrosion${measurement}${metal.key}Rate`,
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -437,10 +440,13 @@ export const CalcXProtocolPrintView = ({ formData, visibleTests, showUncertainty
                             <td>{metal.label}</td>
                             <td>{formData[`corrosionFirst${metal.key}Time` as keyof typeof formData] as string}</td>
                             <td>
-                              {formData[`corrosionResults${metal.key}Repeatability` as keyof typeof formData] as string}
+                              {resolveCorrosionFieldValue(
+                                formData,
+                                `corrosionResults${metal.key}Repeatability`,
+                              )}
                             </td>
                             <td>
-                              {formData[`corrosionResults${metal.key}Average` as keyof typeof formData] as string}
+                              {resolveCorrosionFieldValue(formData, `corrosionResults${metal.key}Average`)}
                             </td>
                           </tr>
                         ))}
